@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Результат теста{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        {% if forbidden %}
+        <div class="alert alert-danger">Нет доступа к этому результату.</div>
+        {% else %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center p-4">
+                <h1 class="h4 mb-3">Результат теста</h1>
+                <p class="text-muted mb-2">{{ attempt.subject.name }} · {{ attempt.date|date:"d.m.Y H:i" }}</p>
+                <div class="display-5 fw-bold">{{ attempt.correct_count }} из {{ attempt.total_questions }}</div>
+                <div class="fs-4 text-muted">{{ attempt.percent }}%</div>
+            </div>
+        </div>
+
+        {% for row in rows %}
+        <div class="card shadow-sm mb-3 {% if row.is_correct %}border-success{% else %}border-danger{% endif %}">
+            <div class="card-body">
+                <h2 class="h6 mb-3">{{ forloop.counter }}. {{ row.question.text }}</h2>
+                <div class="mb-1">
+                    <span class="text-muted small">Ваш ответ:</span>
+                    <span class="{% if row.is_correct %}text-success fw-semibold{% else %}text-danger fw-semibold{% endif %}">
+                        {{ row.selected.text }}
+                    </span>
+                </div>
+                {% if not row.is_correct %}
+                <div>
+                    <span class="text-muted small">Правильный ответ:</span>
+                    <span class="text-success fw-semibold">{{ row.correct.text }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'test_start' attempt.subject.pk %}" class="btn btn-success">Пройти ещё раз</a>
+            <a href="{% url 'stats' %}" class="btn btn-outline-secondary">Статистика</a>
+            <a href="{% url 'subject_detail' attempt.subject.pk %}" class="btn btn-link">К предмету</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

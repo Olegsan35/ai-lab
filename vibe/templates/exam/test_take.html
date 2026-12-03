@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Тест — {{ subject.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'subject_list' %}">Предметы</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'subject_detail' subject.pk %}">{{ subject.name }}</a></li>
+        <li class="breadcrumb-item active">Тест</li>
+    </ol>
+</nav>
+
+
+<h1 class="h3 mb-4">Тест: {{ subject.name }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {% for block in blocks %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h6 mb-3">{{ forloop.counter }}. {{ block.question.text }}</h2>
+            {% for option in block.options %}
+            <div class="form-check">
+                <input class="form-check-input" type="radio"
+                       name="question_{{ block.question.id }}"
+                       id="q{{ block.question.id }}_o{{ option.id }}"
+                       value="{{ option.id }}">
+                <label class="form-check-label" for="q{{ block.question.id }}_o{{ option.id }}">
+                    {{ option.text }}
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    <button class="btn btn-success btn-lg"><i class="bi bi-check-lg"></i> Завершить тест</button>
+</form>
+{% endblock %}

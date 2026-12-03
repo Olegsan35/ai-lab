@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Тест — {{ subject.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'subject_list' %}">Предметы</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'subject_detail' subject.pk %}">{{ subject.name }}</a></li>
+        <li class="breadcrumb-item active">Тест</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Настройка теста</h1>
+                <p class="text-muted">Доступно вопросов: {{ available }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="count">Количество вопросов</label>
+                        <input type="number" class="form-control" id="count" name="count"
+                               value="{{ default_count }}" min="1" max="{{ available }}">
+                        <div class="form-text">По умолчанию {{ default_count }}, но не больше {{ available }}.</div>
+                    </div>
+                    <button class="btn btn-success"><i class="bi bi-play-fill"></i> Начать тест</button>
+                    <a href="{% url 'subject_detail' subject.pk %}" class="btn btn-link">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

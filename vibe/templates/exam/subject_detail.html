@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'subject_list' %}">Предметы</a></li>
+        <li class="breadcrumb-item active">{{ subject.name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ subject.name }}</h1>
+        {% if subject.description %}<p class="text-muted mb-0">{{ subject.description }}</p>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.is_authenticated and total %}
+        <a href="{% url 'test_start' subject.pk %}" class="btn btn-success"><i class="bi bi-play-fill"></i> Пройти тест</a>
+        {% endif %}
+        {% if can_edit %}
+        <a href="{% url 'question_add' subject.pk %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Вопрос</a>
+        <a href="{% url 'subject_edit' subject.pk %}" class="btn btn-outline-secondary">Изменить</a>
+        <a href="{% url 'subject_delete' subject.pk %}" class="btn btn-outline-danger">Удалить</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Вопросы ({{ total }})</h2>
+{% if questions %}
+<div class="list-group shadow-sm">
+    {% for question in questions %}
+    <div class="list-group-item">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="me-3">
+                <div class="fw-semibold">{{ question.text }}</div>
+                <ul class="list-unstyled text-muted small mt-1 mb-0">
+                    {% for option in question.options.all %}
+                    <li>{% if option.is_correct %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-circle"></i>{% endif %} {{ option.text }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% if can_edit %}
+            <div class="text-nowrap">
+                <a href="{% url 'question_edit' question.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                <a href="{% url 'question_delete' question.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Вопросов пока нет.
+    {% if can_edit %}<a href="{% url 'question_add' subject.pk %}">Добавить первый</a>.{% endif %}
+</div>
+{% endif %}
+{% endblock %}
